@@ -13,7 +13,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Prepare folders and fix versions
+      - name: Prepare folders and fix files
         run: |
           if [ -f "app.zip" ]; then
             unzip -o app.zip
@@ -27,6 +27,9 @@ jobs:
           fi
           if [ -f "app/build.gradle.kts" ]; then
             sed -i 's/coil-compose:2.6.1/coil-compose:2.7.0/g' app/build.gradle.kts
+          fi
+          if [ -f "app/src/main/res/xml/accessibility_service_config.xml" ]; then
+            sed -i 's/typeNone/typeWindowStateChanged/g' app/src/main/res/xml/accessibility_service_config.xml
           fi
 
       - name: Set up JDK 17
