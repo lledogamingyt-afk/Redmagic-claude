@@ -31,6 +31,7 @@ jobs:
           if [ -f "app/src/main/res/xml/accessibility_service_config.xml" ]; then
             sed -i 's/typeNone/typeWindowStateChanged/g' app/src/main/res/xml/accessibility_service_config.xml
           fi
+
           TYPE_FILE=$(find app/src -name "Type.kt" | head -n 1)
           if [ -n "$TYPE_FILE" ]; then
             PKG_LINE=$(grep "^package " "$TYPE_FILE" | head -n 1)
@@ -38,29 +39,50 @@ jobs:
           __PKG_PLACEHOLDER__
 
           import androidx.compose.material3.Typography
+          import androidx.compose.runtime.Composable
+          import androidx.compose.runtime.staticCompositionLocalOf
           import androidx.compose.ui.text.TextStyle
           import androidx.compose.ui.text.font.FontFamily
           import androidx.compose.ui.text.font.FontWeight
           import androidx.compose.ui.unit.sp
 
-          val OrbitronFont = FontFamily.SansSerif
-          val RajdhaniFont = FontFamily.SansSerif
-          val RedMagicFont = FontFamily.SansSerif
-          val MonoFont = FontFamily.Monospace
-
-          val Typography = Typography(
-              displayLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold, fontSize = 32.sp),
-              headlineLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold, fontSize = 24.sp),
-              headlineMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold, fontSize = 20.sp),
-              titleLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold, fontSize = 18.sp),
-              titleMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 16.sp),
-              bodyLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Normal, fontSize = 14.sp),
-              bodyMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Normal, fontSize = 12.sp),
-              labelSmall = TextStyle(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Medium, fontSize = 11.sp)
+          data class RmFontSet(
+              val display: FontFamily = FontFamily.SansSerif,
+              val body: FontFamily = FontFamily.SansSerif,
+              val mono: FontFamily = FontFamily.Monospace
           )
-          val RedMagicTypography = Typography
+
+          val LocalRmFonts = staticCompositionLocalOf { RmFontSet() }
+
+          fun loadRmFonts(context: Any? = null): RmFontSet = RmFontSet()
+
+          val wordmarkStyle = TextStyle(
+              fontFamily = FontFamily.SansSerif,
+              fontWeight = FontWeight.Black,
+              fontSize = 22.sp,
+              letterSpacing = 4.sp
+          )
+
+          fun rmTypography(fonts: RmFontSet = RmFontSet()): Typography = Typography(
+              displayLarge = TextStyle(fontFamily = fonts.display, fontWeight = FontWeight.Bold, fontSize = 32.sp),
+              headlineLarge = TextStyle(fontFamily = fonts.display, fontWeight = FontWeight.Bold, fontSize = 24.sp),
+              headlineMedium = TextStyle(fontFamily = fonts.display, fontWeight = FontWeight.Bold, fontSize = 20.sp),
+              titleLarge = TextStyle(fontFamily = fonts.display, fontWeight = FontWeight.Bold, fontSize = 18.sp),
+              titleMedium = TextStyle(fontFamily = fonts.body, fontWeight = FontWeight.SemiBold, fontSize = 16.sp),
+              bodyLarge = TextStyle(fontFamily = fonts.body, fontWeight = FontWeight.Normal, fontSize = 14.sp),
+              bodyMedium = TextStyle(fontFamily = fonts.body, fontWeight = FontWeight.Normal, fontSize = 12.sp),
+              labelSmall = TextStyle(fontFamily = fonts.mono, fontWeight = FontWeight.Medium, fontSize = 11.sp)
+          )
+
+          val Typography = rmTypography()
           EOF
             sed -i "s|__PKG_PLACEHOLDER__|$PKG_LINE|g" "$TYPE_FILE"
+          fi
+
+          LOBBY_FILE=$(find app/src -name "GameLobbyScreen.kt" | head -n 1)
+          if [ -n "$LOBBY_FILE" ]; then
+            sed -i 's/AnimatedVisibility(/androidx.compose.animation.AnimatedVisibility(/g' "$LOBBY_FILE"
+            sed -i 's/androidx.compose.animation.androidx.compose.animation.AnimatedVisibility(/androidx.compose.animation.AnimatedVisibility(/g' "$LOBBY_FILE"
           fi
 
       - name: Set up JDK 17
